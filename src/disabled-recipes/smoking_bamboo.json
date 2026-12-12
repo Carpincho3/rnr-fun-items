@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": ["B ", " B", " C"],
+  "key": {"B": {"item": "minecraft:bamboo"}, "C": {"item": "minecraft:charcoal"}},
+  "result": {"id": "rnr_fun_items:smoking_bamboo", "count": 1}
+}

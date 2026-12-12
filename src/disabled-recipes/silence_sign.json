@@ -1,0 +1,7 @@
+{
+  "type":"minecraft:crafting_shaped",
+  "category":"decorations",
+  "pattern":["WWW","WSW","WWW"],
+  "key":{"W":{"item":"minecraft:black_wool"},"S":{"item":"minecraft:dark_oak_sign"}},
+  "result":{"id":"rnr_fun_items:silence_sign","count":2}
+}

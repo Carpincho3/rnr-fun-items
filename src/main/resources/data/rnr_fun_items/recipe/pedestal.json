@@ -1,0 +1,7 @@
+{
+  "type":"minecraft:crafting_shaped",
+  "category":"decorations",
+  "pattern":["SSS"," G ","DDD"],
+  "key":{"S":{"item":"minecraft:smooth_stone_slab"},"G":{"item":"minecraft:gold_ingot"},"D":{"item":"minecraft:polished_deepslate"}},
+  "result":{"id":"rnr_fun_items:pedestal","count":1}
+}

@@ -1,0 +1,7 @@
+{
+  "type":"minecraft:crafting_shaped",
+  "category":"decorations",
+  "pattern":[" G ","ARA"," G "],
+  "key":{"G":{"item":"minecraft:glass_pane"},"A":{"item":"minecraft:amethyst_shard"},"R":{"item":"minecraft:redstone_lamp"}},
+  "result":{"id":"rnr_fun_items:disco_ball","count":1}
+}

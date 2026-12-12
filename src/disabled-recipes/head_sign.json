@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " N ",
+    "ISI",
+    " T "
+  ],
+  "key": {
+    "N": {
+      "item": "minecraft:name_tag"
+    },
+    "I": {
+      "item": "minecraft:glow_ink_sac"
+    },
+    "S": {
+      "item": "minecraft:oak_sign"
+    },
+    "T": {
+      "item": "minecraft:string"
+    }
+  },
+  "result": {
+    "id": "rnr_fun_items:head_sign",
+    "count": 1
+  }
+}

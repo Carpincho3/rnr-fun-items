@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "ru.rnr.funitems.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["ServerPlayerMixin"],
+  "client": ["GoggleArmorLayerMixin", "ClientChunkBlockMixin", "ClientChunkLifecycleMixin", "SoundEngineMixin"],
+  "injectors": {"defaultRequire": 1}
+}

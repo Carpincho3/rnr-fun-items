@@ -1,0 +1,79 @@
+{
+  "variants": {
+    "standing=false,facing=north": {
+      "model": "rnr_fun_items:block/silence_sign_wall"
+    },
+    "standing=false,facing=east": {
+      "model": "rnr_fun_items:block/silence_sign_wall",
+      "y": 90
+    },
+    "standing=false,facing=south": {
+      "model": "rnr_fun_items:block/silence_sign_wall",
+      "y": 180
+    },
+    "standing=false,facing=west": {
+      "model": "rnr_fun_items:block/silence_sign_wall",
+      "y": 270
+    },
+    "standing=true,rotation=0": {
+      "model": "rnr_fun_items:block/silence_sign"
+    },
+    "standing=true,rotation=1": {
+      "model": "rnr_fun_items:block/silence_sign_right"
+    },
+    "standing=true,rotation=2": {
+      "model": "rnr_fun_items:block/silence_sign_diagonal"
+    },
+    "standing=true,rotation=3": {
+      "model": "rnr_fun_items:block/silence_sign_left",
+      "y": 90
+    },
+    "standing=true,rotation=4": {
+      "model": "rnr_fun_items:block/silence_sign",
+      "y": 90
+    },
+    "standing=true,rotation=5": {
+      "model": "rnr_fun_items:block/silence_sign_right",
+      "y": 90
+    },
+    "standing=true,rotation=6": {
+      "model": "rnr_fun_items:block/silence_sign_diagonal",
+      "y": 90
+    },
+    "standing=true,rotation=7": {
+      "model": "rnr_fun_items:block/silence_sign_left",
+      "y": 180
+    },
+    "standing=true,rotation=8": {
+      "model": "rnr_fun_items:block/silence_sign",
+      "y": 180
+    },
+    "standing=true,rotation=9": {
+      "model": "rnr_fun_items:block/silence_sign_right",
+      "y": 180
+    },
+    "standing=true,rotation=10": {
+      "model": "rnr_fun_items:block/silence_sign_diagonal",
+      "y": 180
+    },
+    "standing=true,rotation=11": {
+      "model": "rnr_fun_items:block/silence_sign_left",
+      "y": 270
+    },
+    "standing=true,rotation=12": {
+      "model": "rnr_fun_items:block/silence_sign",
+      "y": 270
+    },
+    "standing=true,rotation=13": {
+      "model": "rnr_fun_items:block/silence_sign_right",
+      "y": 270
+    },
+    "standing=true,rotation=14": {
+      "model": "rnr_fun_items:block/silence_sign_diagonal",
+      "y": 270
+    },
+    "standing=true,rotation=15": {
+      "model": "rnr_fun_items:block/silence_sign_left"
+    }
+  }
+}

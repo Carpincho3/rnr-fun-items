@@ -1,0 +1,11 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {"layer0": "rnr_fun_items:item/filter_glasses"},
+  "display": {
+    "head": {
+      "rotation": [0, 180, 0],
+      "translation": [0, 4, 7],
+      "scale": [0.72, 0.42, 0.72]
+    }
+  }
+}

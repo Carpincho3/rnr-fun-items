@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "powered=false": {"model": "rnr_fun_items:block/pedestal"},
+    "powered=true": {"model": "rnr_fun_items:block/pedestal"}
+  }
+}
