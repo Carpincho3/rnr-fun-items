@@ -228,3 +228,13 @@ idea {
         downloadJavadoc = true
     }
 }
+
+tasks.register('verifyKeepInventory', JavaExec) {
+    group = 'verification'
+    description = 'Checks KeepInventory legacy NBT and pending snapshots across reloads.'
+    dependsOn tasks.named('verificationClasses')
+    classpath = sourceSets.verification.runtimeClasspath
+    mainClass = 'ru.rnr.funitems.saved.KeepInventoryRegressionChecks'
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+}
+tasks.named('check') { dependsOn tasks.named('verifyKeepInventory') }
