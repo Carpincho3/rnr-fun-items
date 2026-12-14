@@ -30,7 +30,7 @@ public final class KeepInventorySavedData extends SavedData {
         return server.overworld().getDataStorage().computeIfAbsent(FACTORY, FILE_NAME);
     }
 
-    private static KeepInventorySavedData load(CompoundTag tag, HolderLookup.Provider registries) {
+    static KeepInventorySavedData load(CompoundTag tag, HolderLookup.Provider registries) {
         KeepInventorySavedData data = new KeepInventorySavedData();
         ListTag enabled = tag.getList("Enabled", Tag.TAG_COMPOUND);
         for (int i = 0; i < enabled.size(); i++) {
@@ -86,12 +86,16 @@ public final class KeepInventorySavedData extends SavedData {
             changed = old == null || !old.equals(profile.getName());
         } else {
             changed = enabledPlayers.remove(uuid) != null;
-            pendingRestores.remove(uuid);
+            // A protected death remains protected until its snapshot is restored.
         }
         if (changed) {
             setDirty();
         }
         return changed;
+    }
+
+    public void discardPending(UUID uuid) {
+        if (pendingRestores.remove(uuid) != null) setDirty();
     }
 
     public Collection<Map.Entry<UUID, String>> enabledEntries() {
@@ -113,11 +117,11 @@ public final class KeepInventorySavedData extends SavedData {
     }
 
     public boolean restore(ServerPlayer player) {
-        CompoundTag snapshot = pendingRestores.remove(player.getUUID());
+        CompoundTag snapshot = pendingRestores.get(player.getUUID());
         if (snapshot == null) {
             return false;
         }
-        try {
+        {
             Inventory inventory = player.getInventory();
             inventory.load(snapshot.getList("Inventory", Tag.TAG_COMPOUND));
             inventory.selected = snapshot.getInt("Selected");
@@ -128,9 +132,9 @@ public final class KeepInventorySavedData extends SavedData {
                 CuriosApi.getCuriosInventory(player).ifPresent(handler -> handler.readTag(snapshot.get("Curios")));
             }
             player.inventoryMenu.broadcastChanges();
-            return true;
-        } finally {
+            pendingRestores.remove(player.getUUID());
             setDirty();
+            return true;
         }
     }
 }
