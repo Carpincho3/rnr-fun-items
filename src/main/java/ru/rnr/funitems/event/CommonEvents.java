@@ -30,6 +30,8 @@ public final class CommonEvents {
             KeepInventorySavedData data = KeepInventorySavedData.get(player.getServer());
             if (data.isEnabled(player.getUUID())) {
                 data.capture(player);
+            } else {
+                data.discardPending(player.getUUID());
             }
         }
     }
@@ -62,9 +64,8 @@ public final class CommonEvents {
     public static void restoreInventory(PlayerEvent.Clone event) {
         if (event.isWasDeath() && event.getEntity() instanceof ServerPlayer player) {
             KeepInventorySavedData data = KeepInventorySavedData.get(player.getServer());
-            if (data.isEnabled(player.getUUID())) {
-                data.restore(player);
-            }
+            // A previously protected death must be restored even if the setting changed.
+            data.restore(player);
         }
     }
 
