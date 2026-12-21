@@ -100,6 +100,33 @@ public final class EquipmentGameTests {
     }
 
     @GameTest(templateNamespace = "minecraft", template = "bastion/mobs/empty")
+    public static void morph_all_forms_and_reset(GameTestHelper helper) {
+        var p = player(helper, "Turbina_", true);
+        p.setPos(helper.absolutePos(net.minecraft.core.BlockPos.ZERO).getCenter().add(0, 20, 0));
+        p.gameMode.changeGameModeForPlayer(GameType.SURVIVAL);
+        p.setHealth(10);
+        var speed = p.getAttributeValue(Attributes.MOVEMENT_SPEED);
+        var maxHealth = p.getMaxHealth();
+        int count = 0;
+        for (var key : BuiltInRegistries.ENTITY_TYPE.keySet()) {
+            if (!key.getNamespace().equals("minecraft")) continue;
+            var type = Morphs.find(key.getPath());
+            if (type == null) continue;
+            count++;
+            helper.assertTrue(Morphs.change(p, type) == 1, "Cannot enter form " + key);
+            helper.assertTrue(Math.abs(p.getHealth() / p.getMaxHealth() - 0.5f) < 0.001f, "Health drift in " + key);
+            helper.assertTrue(p.getBbWidth() > 0 && p.getBbHeight() > 0, "Invalid dimensions in " + key);
+            helper.assertTrue(!p.saveWithoutId(new CompoundTag()).getCompound("abilities").getBoolean("mayfly"),
+                "Form flight persisted for " + key);
+            helper.assertTrue(Morphs.change(p, null) == 1 && !p.getAbilities().mayfly, "Flight leak from " + key);
+            helper.assertTrue(p.getMaxHealth() == maxHealth && Math.abs(p.getHealth() - 10) < 0.001f
+                && p.getAttributeValue(Attributes.MOVEMENT_SPEED) == speed, "Modifiers leaked from " + key);
+        }
+        helper.assertTrue(count >= 78, "Supported forms missing, checked " + count);
+        helper.succeed();
+    }
+
+    @GameTest(templateNamespace = "minecraft", template = "bastion/mobs/empty")
     public static void live_access_and_text(GameTestHelper helper) {
         var root = helper.getLevel().getServer().getCommands().getDispatcher().getRoot();
         var command = root.getChild("rnr").getChild("cameraman");

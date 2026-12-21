@@ -188,21 +188,35 @@ public final class LiveClient {
     }
     @SubscribeEvent public static void overlay(RenderGuiEvent.Post event) {
         var mc = Minecraft.getInstance();
-        if (!watching() || mc.options.hideGui) return;
+        if (mc.options.hideGui || mc.player == null || (publishing == null && !watching())) return;
         var g = event.getGuiGraphics();
         var font = mc.font;
+        if (publishing != null) {
+            // Keep the map, status effects and vanilla toasts clear.
+            int right = g.guiWidth() - 6;
+            int top = g.guiHeight() - 22;
+            int left = right - font.width("REC") - 20;
+            g.fill(left, top, right, top + 16, 0xd0121216);
+            g.fill(left + 5, top + 5, left + 9, top + 11, 0xffff4242);
+            g.fill(left + 4, top + 6, left + 10, top + 10, 0xffff4242);
+            g.drawString(font, "REC", left + 15, top + 4, 0xffffffff);
+        }
+        if (!watching()) return;
         int bottom = g.guiHeight() - 15;
-        if (mc.player != null && !mc.player.isCreative() && !mc.player.isSpectator()) {
+        if (!mc.player.isCreative() && !mc.player.isSpectator()) {
             String hp = "Здоровье: " + (int)Math.ceil(mc.player.getHealth()) + " / " + (int)mc.player.getMaxHealth();
             int left = g.guiWidth() - 10 - font.width(hp);
             g.fill(left - 4, bottom - 3, g.guiWidth() - 5, bottom + 11, 0xb0101015);
             g.drawString(font, hp, left, bottom, mc.player.getHealth() <= 6 ? 0xffff6868 : 0xffeeeeee);
         }
         String stats = current.name() + "   " + current.viewers() + " зр.   " + LiveScreens.timer(current, received);
-        g.fill(5, 5, 55 + font.width(stats), 21, 0xbf101015);
-        g.fill(9, 10, 14, 15, 0xffff4646);
-        g.drawString(font, "LIVE", 18, 9, 0xffff6e61);
-        g.drawString(font, stats, 49, 9, 0xffffffff);
+        int width = 50 + font.width(stats);
+        int x = (g.guiWidth() - width) / 2;
+        int y = bottom - (x < 120 ? 22 : 4);
+        g.fill(x, y, x + width, y + 16, 0xbf101015);
+        g.fill(x + 4, y + 5, x + 9, y + 10, 0xffff4646);
+        g.drawString(font, "LIVE", x + 13, y + 4, 0xffff6e61);
+        g.drawString(font, stats, x + 44, y + 4, 0xffffffff);
         g.fill(5, bottom - 3, 5 + font.width("[Shift] Выйти") + 9, bottom + 11, 0xb0101015);
         g.drawString(font, "[Shift] Выйти", 9, bottom, 0xffeeeeee);
         if (missing > 0) g.drawCenteredString(font, "Подключение к камере…", g.guiWidth() / 2, 32, 0xffffffff);
