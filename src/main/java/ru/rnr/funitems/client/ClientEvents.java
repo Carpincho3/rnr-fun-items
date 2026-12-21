@@ -57,7 +57,8 @@ public final class ClientEvents {
     @SubscribeEvent
     public static void renderPedestalTooltip(RenderGuiEvent.Post event) {
         Minecraft client = Minecraft.getInstance();
-        if (client.level == null || client.player == null || client.screen != null || client.options.hideGui
+        if (ru.rnr.funitems.client.live.LiveClient.watching() || client.level == null
+            || client.player == null || client.screen != null || client.options.hideGui
             || !(client.hitResult instanceof BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK
             || !(client.level.getBlockEntity(hit.getBlockPos()) instanceof PedestalBlockEntity pedestal)) return;
         ItemStack stack = pedestal.getDisplayedItem();

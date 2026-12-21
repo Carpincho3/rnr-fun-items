@@ -9,6 +9,8 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import ru.rnr.funitems.RNRFunItems;
+import ru.rnr.funitems.live.LivePackets;
+import ru.rnr.funitems.live.LiveServer;
 import ru.rnr.funitems.client.ClientPayloadHandler;
 import ru.rnr.funitems.item.FilterGlassesItem;
 import ru.rnr.funitems.item.FilterMode;
@@ -18,7 +20,12 @@ import ru.rnr.funitems.registry.ModItems;
 public final class ModNetworking {
     @SubscribeEvent
     public static void registerPayloads(RegisterPayloadHandlersEvent event) {
-        var registrar = event.registrar("5");
+        var registrar = event.registrar("6");
+        registrar.playToClient(LivePackets.Notice.TYPE, LivePackets.Notice.CODEC,
+            (payload, context) -> ru.rnr.funitems.client.live.LiveClient.receive(payload));
+        registrar.playToServer(LivePackets.Request.TYPE, LivePackets.Request.CODEC, (payload, context) -> {
+            if (context.player() instanceof ServerPlayer player) LiveServer.handle(player, payload);
+        });
         registrar.playToClient(MorphPayload.TYPE, MorphPayload.CODEC,
             (payload, context) -> ru.rnr.funitems.client.ClientMorphs.receive(payload));
         registrar.playToClient(GoggleVisibilityPayload.TYPE, GoggleVisibilityPayload.STREAM_CODEC,

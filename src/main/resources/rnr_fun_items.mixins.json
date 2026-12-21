@@ -3,7 +3,7 @@
   "minVersion": "0.8",
   "package": "ru.rnr.funitems.mixin",
   "compatibilityLevel": "JAVA_21",
-  "mixins": ["ServerPlayerMixin", "PlayerFormMixin", "FormMovementMixin"],
-  "client": ["JadeMorphMixin", "GoggleArmorLayerMixin", "ClientChunkBlockMixin", "ClientChunkLifecycleMixin", "SoundEngineMixin"],
+  "mixins": ["ServerPlayerMixin", "PlayerFormMixin", "FormMovementMixin", "LiveChunkMapMixin", "LiveEntityMixin", "LiveSableMixin", "LiveSoundMixin", "LiveInteractionMixin"],
+  "client": ["LiveCacheMixin", "LiveStorageMixin", "LivePlayerMixin", "LiveJadeMixin", "JadeMorphMixin", "GoggleArmorLayerMixin", "ClientChunkBlockMixin", "ClientChunkLifecycleMixin", "SoundEngineMixin"],
   "injectors": {"defaultRequire": 1}
 }

@@ -99,6 +99,21 @@ public final class EquipmentGameTests {
         helper.succeed();
     }
 
+    @GameTest(templateNamespace = "minecraft", template = "bastion/mobs/empty")
+    public static void live_access_and_text(GameTestHelper helper) {
+        var root = helper.getLevel().getServer().getCommands().getDispatcher().getRoot();
+        var command = root.getChild("rnr").getChild("cameraman");
+        var admin = player(helper, "Turbina_", true);
+        var guest = player(helper, "other", false);
+        helper.assertTrue(command.canUse(admin.createCommandSourceStack().withPermission(2)), "Admin can invite");
+        helper.assertTrue(!command.canUse(player(helper, "AleKsAnDerXs", false).createCommandSourceStack().withPermission(4)), "Name alone denied");
+        helper.assertTrue(!command.canUse(player(helper, "other", true).createCommandSourceStack().withPermission(4)), "Unlisted operator denied");
+        helper.assertTrue(root.getChild("view").canUse(guest.createCommandSourceStack().withPermission(0)), "Public menu");
+        var text = ru.rnr.funitems.live.LiveServer.clean("  Турнир\n\u00a7\u202e " + "A".repeat(70));
+        helper.assertTrue(text.length() <= 48 && text.startsWith("Турнир ") && !text.contains("\u202e"), "Sanitized title");
+        helper.succeed();
+    }
+
     private static EquipmentEffect potion(String slot) {
         return new EquipmentEffect(slot, "potion", BuiltInRegistries.MOB_EFFECT.getKey(MobEffects.NIGHT_VISION.value()),
             2, 0, "add_value", 1);

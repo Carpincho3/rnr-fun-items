@@ -14,6 +14,11 @@ import ru.rnr.funitems.effect.EquipmentEffectManager;
 
 @Mixin(ServerPlayer.class)
 abstract class ServerPlayerMixin {
+    @Inject(method = "broadcastToPlayer", at = @At("HEAD"), cancellable = true)
+    private void rnr$allowCamera(ServerPlayer observer, CallbackInfoReturnable<Boolean> result) {
+        if (ru.rnr.funitems.live.LiveServer.camera(observer) == (Object) this) result.setReturnValue(true);
+    }
+
     @Inject(method = "onUpdateAbilities", at = @At("HEAD"))
     private void rnr$applyEquippedFlightSpeed(CallbackInfo callback) {
         Morphs.updateFlight((ServerPlayer) (Object) this);
