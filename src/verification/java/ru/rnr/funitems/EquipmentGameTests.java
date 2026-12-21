@@ -23,6 +23,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import ru.rnr.funitems.effect.EquipmentEffect;
 import ru.rnr.funitems.effect.EquipmentEffectManager;
 import ru.rnr.funitems.registry.ModDataComponents;
+import ru.rnr.funitems.morph.Morphs;
 
 @GameTestHolder(RNRFunItems.MOD_ID)
 @PrefixGameTestTemplate(false)
@@ -49,14 +50,55 @@ public final class EquipmentGameTests {
         helper.succeed();
     }
     private static ServerPlayer player(GameTestHelper helper) {
-        var profile = new GameProfile(UUID.randomUUID(), "rnr-test");
-        ServerPlayer player = new ServerPlayer(helper.getLevel().getServer(), helper.getLevel(), profile, ClientInformation.createDefault());
+        return player(helper, "rnr-test", false);
+    }
+    private static ServerPlayer player(GameTestHelper helper, String name, boolean operator) {
+        var profile = new GameProfile(UUID.randomUUID(), name);
+        ServerPlayer player = new ServerPlayer(helper.getLevel().getServer(), helper.getLevel(), profile, ClientInformation.createDefault()) {
+            @Override public boolean hasPermissions(int level) { return operator || level == 0; }
+        };
         var connection = new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND);
         new io.netty.channel.embedded.EmbeddedChannel(connection);
         player.connection = new net.minecraft.server.network.ServerGamePacketListenerImpl(helper.getLevel().getServer(), connection,
-            player, net.minecraft.server.network.CommonListenerCookie.createInitial(profile, false));
+            player, net.minecraft.server.network.CommonListenerCookie.createInitial(profile, false)) {
+            @Override public void send(net.minecraft.network.protocol.Packet<?> packet) {
+                // A GameTest connection never negotiates custom payload channels.
+                if (!(packet instanceof net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket)) super.send(packet);
+            }
+        };
         return player;
     }
+    @GameTest(templateNamespace = "minecraft", template = "bastion/mobs/empty")
+    public static void morph_permission_and_stats(GameTestHelper helper) {
+        var command = helper.getLevel().getServer().getCommands().getDispatcher().getRoot().getChild("rnr").getChild("morph");
+        var player = player(helper, "turbina_", true);
+        helper.assertTrue(command.canUse(player.createCommandSourceStack().withPermission(2)), "Listed operator");
+        helper.assertTrue(!command.canUse(player(helper, "Turbina_", false).createCommandSourceStack().withPermission(2)), "Name alone denied");
+        helper.assertTrue(!command.canUse(player(helper, "other", true).createCommandSourceStack().withPermission(4)), "Unlisted operator denied");
+        player.setPos(helper.absolutePos(net.minecraft.core.BlockPos.ZERO).getCenter().add(0, 10, 0));
+        player.gameMode.changeGameModeForPlayer(GameType.SURVIVAL);
+        player.setHealth(10);
+        var speed = player.getAttributeValue(Attributes.MOVEMENT_SPEED);
+        var attack = player.getAttributeValue(Attributes.ATTACK_DAMAGE);
+        helper.assertTrue(Morphs.change(player, Morphs.find("iron_golem")) == 1, "Golem accepted");
+        helper.assertTrue(player.getHealth() == 50 && player.getAttributeValue(Attributes.ATTACK_DAMAGE) == 15, "Golem stats");
+        helper.assertTrue(player.saveWithoutId(new CompoundTag()).getFloat("Health") == 10, "Base health saved");
+        Morphs.change(player, Morphs.find("cow"));
+        var guest = player(helper);
+        guest.gameMode.changeGameModeForPlayer(GameType.SURVIVAL);
+        guest.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.BUCKET));
+        guest.interactOn(player, net.minecraft.world.InteractionHand.MAIN_HAND);
+        helper.assertTrue(guest.getMainHandItem().is(Items.MILK_BUCKET), "Cow can be milked");
+        Morphs.change(player, Morphs.find("bat"));
+        helper.assertTrue(player.getAbilities().mayfly, "Bat flight");
+        helper.assertTrue(!player.saveWithoutId(new CompoundTag()).getCompound("abilities").getBoolean("mayfly"), "Flight not saved");
+        Morphs.change(player, null);
+        helper.assertTrue(!player.getAbilities().mayfly && player.getHealth() == 10, "Reset flight and health");
+        helper.assertTrue(player.getAttributeValue(Attributes.MOVEMENT_SPEED) == speed
+            && player.getAttributeValue(Attributes.ATTACK_DAMAGE) == attack, "Reset speed and attack");
+        helper.succeed();
+    }
+
     private static EquipmentEffect potion(String slot) {
         return new EquipmentEffect(slot, "potion", BuiltInRegistries.MOB_EFFECT.getKey(MobEffects.NIGHT_VISION.value()),
             2, 0, "add_value", 1);

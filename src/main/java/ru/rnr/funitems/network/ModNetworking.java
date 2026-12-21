@@ -18,7 +18,9 @@ import ru.rnr.funitems.registry.ModItems;
 public final class ModNetworking {
     @SubscribeEvent
     public static void registerPayloads(RegisterPayloadHandlersEvent event) {
-        var registrar = event.registrar("4");
+        var registrar = event.registrar("5");
+        registrar.playToClient(MorphPayload.TYPE, MorphPayload.CODEC,
+            (payload, context) -> ru.rnr.funitems.client.ClientMorphs.receive(payload));
         registrar.playToClient(GoggleVisibilityPayload.TYPE, GoggleVisibilityPayload.STREAM_CODEC,
             (payload, context) -> ru.rnr.funitems.client.ClientGoggleVisibility.receive(payload));
         registrar.playToServer(CycleFilterPayload.TYPE, CycleFilterPayload.STREAM_CODEC, ModNetworking::handleCycleFilter);

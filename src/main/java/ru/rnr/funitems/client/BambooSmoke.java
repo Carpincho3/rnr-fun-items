@@ -22,7 +22,7 @@ public final class BambooSmoke {
         Vec3 camera = mc.gameRenderer.getMainCamera().getPosition();
         for (Player player : mc.level.players()) {
             if (budget == 0) break;
-            if (player.isInvisible() || player.isSleeping() || player.distanceToSqr(camera) > 24 * 24
+            if (player.isInvisible() || player.isSleeping() || ru.rnr.funitems.morph.MorphState.of(player) != null || player.distanceToSqr(camera) > 24 * 24
                 || !player.getItemBySlot(EquipmentSlot.HEAD).is(ModItems.SMOKING_BAMBOO.get())) continue;
             Vec3 forward = Vec3.directionFromRotation(player.getXRot(), player.getYHeadRot());
             Vec3 right = Vec3.directionFromRotation(0, player.getYHeadRot() + 90);

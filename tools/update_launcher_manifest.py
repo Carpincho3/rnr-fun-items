@@ -21,6 +21,11 @@ def main():
     entries = [item for item in data["mods"] if item["filename"].startswith("rnr_fun_items-")]
     if len(entries) != 1:
         parser.error("Expected exactly one RNR Fun Items entry")
+    previous = re.fullmatch(r"rnr_fun_items-(\d+\.\d+\.\d+)\.jar", entries[0]["filename"])
+    if not previous or tuple(map(int, previous[1].split("."))) > tuple(map(int, version[1].split("."))):
+        parser.error("Unknown current version or attempted downgrade")
+    if args.jar.stat().st_size <= 0:
+        parser.error("Empty JAR")
     url = f"https://github.com/{args.repository}/releases/download/v{version[1]}/{args.jar.name}"
     update = dict(filename=args.jar.name, download_url=url, size=args.jar.stat().st_size)
     if all(entries[0].get(key) == value for key, value in update.items()):

@@ -1,0 +1,55 @@
+name: Sync RNR Fun Items
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '13,43 * * * *'
+permissions:
+  contents: write
+concurrency: steel-sky-rnr
+jobs:
+  sync:
+    if: github.repository == 'AleKsanDerXs/runes-and-rails' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    outputs:
+      updated: ${{ steps.manifest.outputs.updated }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Verify the latest public JAR and update Steel Sky
+        id: manifest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: Carpincho3/rnr-fun-items
+        run: |
+          set -euo pipefail
+          gh api "repos/$REPO/releases/latest" > "$RUNNER_TEMP/release.json"
+          tag=$(jq -er '.tag_name' "$RUNNER_TEMP/release.json")
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          jar="rnr_fun_items-${tag#v}.jar"
+          asset=$(jq -ce --arg jar "$jar" '[.assets[] | select(.name==$jar)] | select(length==1) | .[0]' "$RUNNER_TEMP/release.json")
+          digest=$(jq -er .digest <<< "$asset")
+          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+          size=$(jq -er .size <<< "$asset")
+          (( size > 0 && size < 16777216 ))
+          gh release download "$tag" -R "$REPO" -p "$jar" -D "$RUNNER_TEMP"
+          test "$(stat -c %s "$RUNNER_TEMP/$jar")" = "$size"
+          echo "${digest#sha256:}  $RUNNER_TEMP/$jar" | sha256sum --check
+          python3 .github/update_launcher_manifest.py mods_list_arg.json "$RUNNER_TEMP/$jar" "$REPO"
+          if git diff --quiet -- mods_list_arg.json; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- mods_list_arg.json
+          git commit -m "Update Steel Sky to RNR Fun Items $tag"
+          git push origin HEAD:main
+          echo "updated=true" >> "$GITHUB_OUTPUT"
+  mirror:
+    needs: sync
+    if: needs.sync.outputs.updated == 'true'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/deploy.yml
+    secrets:
+      FTP_HOST: ${{ secrets.FTP_HOST }}
+      FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+      FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}

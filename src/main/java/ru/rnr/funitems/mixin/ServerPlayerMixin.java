@@ -9,12 +9,14 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import ru.rnr.funitems.ModConfig;
+import ru.rnr.funitems.morph.Morphs;
 import ru.rnr.funitems.effect.EquipmentEffectManager;
 
 @Mixin(ServerPlayer.class)
 abstract class ServerPlayerMixin {
     @Inject(method = "onUpdateAbilities", at = @At("HEAD"))
     private void rnr$applyEquippedFlightSpeed(CallbackInfo callback) {
+        Morphs.updateFlight((ServerPlayer) (Object) this);
         EquipmentEffectManager.updateFlightBeforeSync((ServerPlayer) (Object) this);
     }
 
@@ -35,6 +37,7 @@ abstract class ServerPlayerMixin {
 
     @Inject(method = "addAdditionalSaveData", at = @At("RETURN"))
     private void rnr$saveOnlyBaseEffects(CompoundTag tag, CallbackInfo callback) {
+        Morphs.cleanSavedData((ServerPlayer) (Object) this, tag);
         EquipmentEffectManager.cleanSavedData((ServerPlayer) (Object) this, tag);
     }
 }

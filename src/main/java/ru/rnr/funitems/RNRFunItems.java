@@ -18,6 +18,7 @@ public final class RNRFunItems {
 
     public RNRFunItems(IEventBus modBus, ModContainer container) {
         container.registerConfig(net.neoforged.fml.config.ModConfig.Type.SERVER, ModConfig.SPEC);
+        modBus.addListener(ru.rnr.funitems.morph.Morphs::onConfigReload);
         ModDataComponents.COMPONENTS.register(modBus);
         ModBlocks.BLOCKS.register(modBus);
         ModItems.ITEMS.register(modBus);
