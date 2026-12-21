@@ -114,6 +114,7 @@ public final class EquipmentGameTests {
             if (type == null) continue;
             count++;
             helper.assertTrue(Morphs.change(p, type) == 1, "Cannot enter form " + key);
+            helper.assertTrue(p.getAttributeValue(Attributes.MOVEMENT_SPEED) == speed, "Walk speed changed in " + key);
             helper.assertTrue(Math.abs(p.getHealth() / p.getMaxHealth() - 0.5f) < 0.001f, "Health drift in " + key);
             helper.assertTrue(p.getBbWidth() > 0 && p.getBbHeight() > 0, "Invalid dimensions in " + key);
             helper.assertTrue(!p.saveWithoutId(new CompoundTag()).getCompound("abilities").getBoolean("mayfly"),
@@ -123,6 +124,34 @@ public final class EquipmentGameTests {
                 && p.getAttributeValue(Attributes.MOVEMENT_SPEED) == speed, "Modifiers leaked from " + key);
         }
         helper.assertTrue(count >= 78, "Supported forms missing, checked " + count);
+        helper.succeed();
+    }
+
+    @GameTest(templateNamespace = "minecraft", template = "bastion/mobs/empty")
+    public static void morph_preserves_sprint_and_potions(GameTestHelper helper) {
+        var p = player(helper, "Turbina_", true);
+        p.setPos(helper.absolutePos(net.minecraft.core.BlockPos.ZERO).getCenter().add(0, 20, 0));
+        p.gameMode.changeGameModeForPlayer(GameType.SURVIVAL);
+        var walk = p.getAttributeValue(Attributes.MOVEMENT_SPEED);
+        var flight = p.getAbilities().getFlyingSpeed();
+        p.setSprinting(true);
+        var sprint = p.getAttributeValue(Attributes.MOVEMENT_SPEED);
+        helper.assertTrue(sprint > walk, "Sprint modifier missing");
+        p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 600, 1));
+        var boosted = p.getAttributeValue(Attributes.MOVEMENT_SPEED);
+        helper.assertTrue(boosted > sprint, "Speed effect missing");
+        helper.assertTrue(Morphs.change(p, Morphs.find("blaze")) == 1, "Blaze accepted");
+        helper.assertTrue(p.getAbilities().mayfly && p.getAbilities().getFlyingSpeed() == flight, "Blaze flight");
+        helper.assertTrue(p.getAttributeValue(Attributes.MOVEMENT_SPEED) == boosted, "Boost stays on blaze");
+        helper.assertTrue(Morphs.change(p, Morphs.find("armadillo")) == 1, "Armadillo accepted");
+        helper.assertTrue(!p.getAbilities().mayfly && p.getAttributeValue(Attributes.MOVEMENT_SPEED) == boosted,
+            "Switch to armadillo keeps speed and removes form flight");
+        p.removeEffect(MobEffects.MOVEMENT_SPEED);
+        helper.assertTrue(p.getAttributeValue(Attributes.MOVEMENT_SPEED) == sprint, "Sprint while morphed");
+        p.setSprinting(false);
+        helper.assertTrue(p.getAttributeValue(Attributes.MOVEMENT_SPEED) == walk, "Walking while morphed");
+        helper.assertTrue(Morphs.change(p, null) == 1 && p.getAttributeValue(Attributes.MOVEMENT_SPEED) == walk,
+            "Walking after reset");
         helper.succeed();
     }
 

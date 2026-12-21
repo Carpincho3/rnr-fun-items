@@ -41,8 +41,10 @@ public final class Morphs {
     private static final Map<String, EntityType<? extends Mob>> TYPES = new TreeMap<>();
     private static final Set<EntityType<?>> FLYERS = Set.of(EntityType.ALLAY, EntityType.BAT, EntityType.BEE,
         EntityType.BLAZE, EntityType.GHAST, EntityType.PARROT, EntityType.PHANTOM, EntityType.VEX);
+    // Mob navigation speeds distort player movement and the camera's speed-dependent FOV.
+    // Leave MOVEMENT_SPEED entirely under player, equipment and potion control.
     private static final List<Holder<Attribute>> STATS = List.of(
-        Attributes.MAX_HEALTH, Attributes.MOVEMENT_SPEED, Attributes.ATTACK_DAMAGE, Attributes.ATTACK_KNOCKBACK,
+        Attributes.MAX_HEALTH, Attributes.ATTACK_DAMAGE, Attributes.ATTACK_KNOCKBACK,
         Attributes.KNOCKBACK_RESISTANCE, Attributes.ARMOR, Attributes.ARMOR_TOUGHNESS, Attributes.JUMP_STRENGTH,
         Attributes.STEP_HEIGHT, Attributes.SAFE_FALL_DISTANCE, Attributes.FALL_DAMAGE_MULTIPLIER);
     static {
