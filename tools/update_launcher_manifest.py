@@ -15,8 +15,9 @@ def main():
     version = re.fullmatch(r"rnr_fun_items-(\d+\.\d+\.\d+)\.jar", args.jar.name)
     if not version or not re.fullmatch(r"[\w.-]+/[\w.-]+", args.repository):
         parser.error("Expected a versioned RNR JAR and an owner/repository")
-    with args.manifest.open(encoding="utf-8-sig") as file:
-        data = json.load(file)
+    original = args.manifest.read_bytes()
+    text = original.decode("utf-8-sig")
+    data = json.loads(text)
     entries = [item for item in data["mods"] if item["filename"].startswith("rnr_fun_items-")]
     if len(entries) != 1:
         parser.error("Expected exactly one RNR Fun Items entry")
@@ -26,7 +27,12 @@ def main():
         return
     entries[0].update(update)
     data["last_updated"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
-    args.manifest.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    newline = "\r\n" if "\r\n" in text else "\n"
+    result = json.dumps(data, ensure_ascii=False, indent=2).replace("\n", newline)
+    if text.endswith("\n"):
+        result += newline
+    encoding = "utf-8-sig" if original.startswith(b"\xef\xbb\xbf") else "utf-8"
+    args.manifest.write_bytes(result.encode(encoding))
 
 
 if __name__ == "__main__":
